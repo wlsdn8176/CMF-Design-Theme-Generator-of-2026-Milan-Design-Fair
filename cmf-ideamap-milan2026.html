@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMF IdeaMap · Milan Design Week 2026</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070F;--s1:#0F0F1C;--s2:#17172A;--s3:#1E1E34;--s4:#26263C;
+  --border:rgba(255,255,255,0.07);--text:#EDEDED;--muted:#72728A;
+  --acc:#9B8BFF;--acc2:#FF6AC4;--acc3:#5EE8A0;--acc-glow:rgba(155,139,255,0.22);
+  --r:13px;
+}
+body{font-family:'Segoe UI','Helvetica Neue',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER ── */
+.hd{position:fixed;top:0;left:0;right:0;height:60px;background:#09090F;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;z-index:200;gap:18px;will-change:transform}
+.logo{font-size:16px;font-weight:800;letter-spacing:-.4px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;flex-shrink:0}
+.logo em{font-style:normal;font-weight:300;opacity:.6}
+.source-pill{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc3);background:rgba(94,232,160,0.09);border:1px solid rgba(94,232,160,0.2);padding:4px 11px;border-radius:20px;white-space:nowrap}
+.source-dot{width:6px;height:6px;border-radius:50%;background:var(--acc3);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* STEP BAR */
+.sb{flex:1;display:flex;align-items:center;justify-content:center}
+.sb-inner{display:flex;align-items:center;gap:0}
+.si{display:flex;align-items:center;gap:6px;cursor:pointer;opacity:.35;transition:opacity .3s}
+.si.active{opacity:1}.si.done{opacity:.6}
+.sn{width:25px;height:25px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--muted);transition:all .3s;flex-shrink:0}
+.si.active .sn{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 12px var(--acc-glow)}
+.si.done .sn{background:var(--s3);border-color:var(--acc);color:var(--acc)}
+.sl{font-size:10px;color:var(--muted);white-space:nowrap;display:none;font-weight:600}
+.si.active .sl{display:block;color:var(--text)}
+.sc{width:18px;height:1px;background:var(--border);margin:0 3px}
+
+/* MAIN */
+.main{margin-top:60px;padding:36px 28px;max-width:1200px;margin-left:auto;margin-right:auto}
+
+/* PANEL */
+.panel{display:none;contain:layout style paint}
+.panel.active{display:block;animation:fu .28s ease}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ey{font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--acc);margin-bottom:5px}
+.hl{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:7px;line-height:1.15}
+.sub{font-size:13px;color:var(--muted);margin-bottom:30px;line-height:1.65;max-width:580px}
+
+/* RESEARCH BANNER */
+.research-banner{background:linear-gradient(135deg,rgba(155,139,255,.08),rgba(255,106,196,.06));border:1px solid rgba(155,139,255,.18);border-radius:var(--r);padding:18px 22px;margin-bottom:28px;display:flex;gap:20px;align-items:flex-start}
+.rb-icon{font-size:28px;flex-shrink:0;line-height:1}
+.rb-title{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--acc);margin-bottom:5px}
+.rb-body{font-size:12px;color:var(--muted);line-height:1.65}
+.rb-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.rb-tag{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;border:1px solid var(--border);color:var(--muted)}
+
+/* GRIDS */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+
+/* SEL CARD */
+.sc-card{background:var(--s1);border:2px solid var(--border);border-radius:var(--r);cursor:pointer;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;position:relative;overflow:hidden;will-change:transform}
+.sc-card:hover{border-color:rgba(155,139,255,.38);background:var(--s2);transform:translateY(-2px)}
+.sc-card.sel{border-color:var(--acc);background:var(--s2);box-shadow:0 0 0 1px var(--acc),0 4px 20px rgba(155,139,255,.16)}
+.sc-card.sel::after{content:'✓';position:absolute;top:9px;right:9px;width:19px;height:19px;background:var(--acc);border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff}
+
+/* PRODUCT CARD */
+.pc{padding:22px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;aspect-ratio:1}
+.pi{font-size:30px;line-height:1}
+.pn{font-size:12px;font-weight:700;line-height:1.3}
+.ps{font-size:9px;color:var(--muted);letter-spacing:.5px}
+
+/* CUSTOM INPUT */
+.ci-row{margin-top:18px;display:flex;gap:9px;align-items:center}
+.ci-label{font-size:11px;color:var(--muted);white-space:nowrap}
+.ci-in{flex:1;background:var(--s1);border:2px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}
+.ci-in:focus{border-color:var(--acc)}
+.ci-in::placeholder{color:var(--muted)}
+
+/* TREND CARD */
+.tc{padding:0;overflow:hidden}
+.tc-img{height:80px;position:relative;overflow:hidden}
+.tc-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,.5))}
+.tc-ref{position:absolute;bottom:8px;left:10px;font-size:9px;font-weight:700;color:rgba(255,255,255,.65);letter-spacing:.8px;z-index:1}
+.tc-body{padding:18px}
+.tc-badge{display:inline-block;font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:8px}
+.tc-name{font-size:15px;font-weight:800;margin-bottom:2px;letter-spacing:-.3px;line-height:1.2}
+.tc-en{font-size:10px;color:var(--muted);margin-bottom:8px;font-style:italic}
+.tc-desc{font-size:11px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.tc-kws{display:flex;flex-wrap:wrap;gap:4px}
+.kw{font-size:9px;padding:2px 7px;border-radius:20px;background:var(--s3);color:var(--muted);border:1px solid var(--border)}
+.tc-refs{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:9px;color:var(--muted)}
+.tc-refs strong{color:rgba(155,139,255,.8)}
+
+/* COLOR LAYOUT */
+.cl{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.cpg{display:flex;flex-wrap:wrap;gap:12px}
+
+/* PANTONE CHIP */
+.chip{cursor:pointer;transition:transform .15s;width:76px;will-change:transform}
+.chip:hover{transform:translateY(-5px)}
+.chip-sw{width:76px;height:92px;border-radius:6px 6px 0 0;transition:box-shadow .15s}
+.chip.sel .chip-sw{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--acc)}
+.chip-lb{background:#fff;padding:5px 4px;border-radius:0 0 4px 4px;text-align:center}
+.chip-nm{font-size:7px;color:#333;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-cd{font-size:6.5px;color:#999;display:block}
+
+/* MOODBOARD */
+.mb-box{background:var(--s1);border-radius:var(--r);padding:16px;border:1px solid var(--border)}
+.mb-lbl{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.mb-grid{display:grid;grid-template-areas:'a a b''a a c''d e e';gap:6px;height:260px}
+.mb-cell{border-radius:6px}
+.mb-cell.a{grid-area:a}.mb-cell.b{grid-area:b}.mb-cell.c{grid-area:c}.mb-cell.d{grid-area:d}.mb-cell.e{grid-area:e}
+.mb-swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mb-sw-item{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mb-sw-dot{width:38px;height:38px;border-radius:6px;border:1.5px solid rgba(255,255,255,.1)}
+.mb-sw-name{font-size:7px;color:var(--muted);text-align:center;max-width:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* STORY BOX */
+.story{background:var(--s2);border-radius:10px;padding:16px;border:1px solid var(--border);margin-top:12px}
+.story-ey{font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:5px}
+.story-tx{font-size:12px;line-height:1.75;color:var(--muted)}
+
+/* SECTION TITLE */
+.stitle{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;padding-bottom:6px;border-top:none;display:flex;align-items:center;gap:8px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FINISH PILLS */
+.fsec{margin-bottom:26px}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{padding:8px 15px;border-radius:40px;border:2px solid var(--border);background:var(--s1);cursor:pointer;font-size:11px;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:7px;color:var(--muted)}
+.pill:hover{border-color:rgba(155,139,255,.4);background:var(--s2);color:var(--text)}
+.pill.sel{border-color:var(--acc);background:rgba(155,139,255,.1);color:var(--acc)}
+.pdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* NAV ROW */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.cnt{font-size:11px;color:var(--muted)}.cnt strong{color:var(--acc)}
+
+/* BUTTONS */
+.btn{padding:11px 24px;border-radius:9px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s,color .15s;border:none;outline:none;letter-spacing:.2px;will-change:transform}
+.btn-p{background:var(--acc);color:#fff;box-shadow:0 4px 16px rgba(155,139,255,.35)}
+.btn-p:hover{background:#B09EFF;transform:translateY(-1px);box-shadow:0 6px 24px rgba(155,139,255,.45)}
+.btn-g{background:transparent;color:var(--muted);border:2px solid var(--border)}
+.btn-g:hover{border-color:var(--acc);color:var(--text)}
+.btn-ex{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;padding:12px 28px;font-size:13px;box-shadow:0 4px 20px rgba(155,139,255,.35)}
+.btn-ex:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(155,139,255,.5)}
+
+/* SUMMARY */
+.sum-card{background:var(--s1);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:20px}
+.sum-hd{padding:36px;position:relative;overflow:hidden}
+.sum-hd::before{content:'';position:absolute;top:0;right:0;bottom:0;width:50%;background:radial-gradient(ellipse at 80% 30%,rgba(155,139,255,.18) 0%,transparent 70%);pointer-events:none}
+.sum-ey{font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:7px}
+.sum-prod{font-size:38px;font-weight:800;letter-spacing:-2px;margin-bottom:3px;line-height:1.1}
+.sum-trend{font-size:14px;color:rgba(255,255,255,.5)}
+.sum-row{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+.sum-sw{width:32px;height:32px;border-radius:5px;border:2px solid rgba(255,255,255,.15)}
+.sum-body{padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.sum-sec-lbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:12px;display:block}
+.sum-tag{font-size:10px;padding:3px 10px;border-radius:20px;background:var(--s2);border:1px solid var(--border);color:var(--text);display:inline-block;margin:3px}
+.sum-ci{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sum-cd{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.sum-cn{font-size:11px;font-weight:600}
+.sum-cc{font-size:9px;color:var(--muted)}
+.sum-ft{padding:14px 32px;border-top:1px solid var(--border);font-size:9px;color:var(--muted);display:flex;justify-content:space-between}
+.sum-mb{display:flex;gap:5px;margin:14px 0;height:68px}
+
+/* RESEARCH SECTION */
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.res-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px}
+.res-brand{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.res-note{font-size:11px;color:var(--muted);line-height:1.55}
+
+/* DIVIDER */
+.dv{height:1px;background:var(--border);margin:22px 0}
+
+/* RESPONSIVE */
+@media(max-width:920px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .cl,.g2,.sum-body{grid-template-columns:1fr}
+  .res-grid{grid-template-columns:1fr 1fr}
+  .main{padding:22px 12px}
+  .hl{font-size:26px}
+}
+@media print{
+  .hd,.nav,.ey,.hl,.sub,.research-banner{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .panel{display:none!important}
+  #p5{display:block!important}
+  .sum-card{border:1px solid #ccc!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="hd">
+  <div class="logo">CMF<em>ideamap</em></div>
+  <div class="source-pill"><div class="source-dot"></div>Milan Design Week 2026 기반</div>
+  <nav class="sb">
+    <div class="sb-inner">
+      <div class="si active" id="tb1" onclick="go(1)"><div class="sn">1</div><div class="sl">제품 선택</div></div>
+      <div class="sc"></div>
+      <div class="si" id="tb2" onclick="go(2)"><div class="sn">2</div><div class="sl">트렌드 테마</div></div>
+      <div class="sc"></div>
+      <div class="si" id="tb3" onclick="go(3)"><div class="sn">3</div><div class="sl">컬러 팔레트</div></div>
+      <div class="sc"></div>
+      <div class="si" id="tb4" onclick="go(4)"><div class="sn">4</div><div class="sl">피니싱 & 제조</div></div>
+      <div class="sc"></div>
+      <div class="si" id="tb5" onclick="go(5)"><div class="sn">5</div><div class="sl">CMF 리포트</div></div>
+    </div>
+  </nav>
+</header>
+
+<main class="main">
+
+<!-- ── STEP 1 ── -->
+<div class="panel active" id="p1">
+  <div class="ey">Step 01</div>
+  <div class="hl">어떤 제품을 디자인하나요?</div>
+  <div class="sub">제품군을 선택하거나 직접 입력하세요. 밀란 디자인위크 2026의 트렌드를 해당 제품 맥락으로 해석합니다.</div>
+
+  <div class="research-banner">
+    <div class="rb-icon">🏛</div>
+    <div>
+      <div class="rb-title">Research Source — Salone del Mobile.Milano 2026</div>
+      <div class="rb-body">2026년 4월 21–26일 개최된 제64회 살로네 델 모빌레. 공식 테마 <strong style="color:var(--acc)">"A Matter of Salone"</strong>을 중심으로, 1,900개 이상의 브랜드가 참여한 이번 행사의 소재·컬러·피니싱 트렌드를 분석하여 CMF 제안에 적용합니다.</div>
+      <div class="rb-tags">
+        <span class="rb-tag">Materiality as Genesis</span>
+        <span class="rb-tag">Skilled Craftsmanship + Innovation</span>
+        <span class="rb-tag">Circular & Systemic Design</span>
+        <span class="rb-tag">Hyper-Tactile Surfaces</span>
+        <span class="rb-tag">Emotional Resonance</span>
+        <span class="rb-tag">Human Side of Tech</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="g4" id="pgrid"></div>
+  <div class="ci-row">
+    <span class="ci-label">직접 입력</span>
+    <input class="ci-in" id="cin" placeholder="예) 반려동물 스마트 디바이스, 전동 킥보드, 의료용 웨어러블..."/>
+    <button class="btn btn-g" onclick="applyCustom()">추가</button>
+  </div>
+  <div class="nav">
+    <span class="cnt" id="c1">제품을 선택해주세요</span>
+    <button class="btn btn-p" onclick="nxt()">트렌드 테마 →</button>
+  </div>
+</div>
+
+<!-- ── STEP 2 ── -->
+<div class="panel" id="p2">
+  <div class="ey">Step 02 — Milan Design Week 2026 Research</div>
+  <div class="hl">실제 관찰에서 도출한 CMF 테마</div>
+  <div class="sub">살로네 델 모빌레 2026에서 직접 관찰된 브랜드·설치·소재를 기반으로 도출한 6개 CMF 방향성입니다. 최대 2개 선택하세요.</div>
+  <div class="g3" id="tgrid"></div>
+  <div class="nav">
+    <button class="btn btn-g" onclick="prv()">← 이전</button>
+    <span class="cnt" id="c2">트렌드를 선택해주세요</span>
+    <button class="btn btn-p" onclick="nxt()">컬러 선택 →</button>
+  </div>
+</div>
+
+<!-- ── STEP 3 ── -->
+<div class="panel" id="p3">
+  <div class="ey">Step 03</div>
+  <div class="hl">컬러 팔레트 & 무드보드</div>
+  <div class="sub">선택한 CMF 테마에서 도출된 팬톤 컬러. 최대 5색 선택하세요.</div>
+  <div class="cl">
+    <div>
+      <div class="stitle">팬톤 컬러 선택 (Pantone TCX)</div>
+      <div class="cpg" id="cgrid"></div>
+      <div class="story" id="story-box" style="display:none">
+        <div class="story-ey">COLOR STORY</div>
+        <div class="story-tx" id="story-tx"></div>
+      </div>
+    </div>
+    <div>
+      <div class="mb-box">
+        <div class="mb-lbl">무드보드 미리보기</div>
+        <div class="mb-grid" id="mbgrid">
+          <div class="mb-cell a" style="background:var(--s3)"></div>
+          <div class="mb-cell b" style="background:var(--s2)"></div>
+          <div class="mb-cell c" style="background:var(--s2)"></div>
+          <div class="mb-cell d" style="background:var(--s2)"></div>
+          <div class="mb-cell e" style="background:var(--s3)"></div>
+        </div>
+        <div class="mb-swatches" id="mbsw"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-g" onclick="prv()">← 이전</button>
+    <span class="cnt" id="c3">컬러를 선택해주세요</span>
+    <button class="btn btn-p" onclick="nxt()">피니싱 & 제조 →</button>
+  </div>
+</div>
+
+<!-- ── STEP 4 ── -->
+<div class="panel" id="p4">
+  <div class="ey">Step 04</div>
+  <div class="hl">피니싱 & 양산 솔루션</div>
+  <div class="sub">밀란 디자인위크 2026에서 관찰된 소재 처리 방식과 양산 공법을 기반으로 선택하세요. 복수 선택 가능합니다.</div>
+  <div class="fsec">
+    <div class="stitle">🎨 표면 피니싱</div>
+    <div class="pills" id="f-fin"></div>
+  </div>
+  <div class="fsec">
+    <div class="stitle">✦ 텍스처 & 특수 처리</div>
+    <div class="pills" id="f-tex"></div>
+  </div>
+  <div class="fsec">
+    <div class="stitle">⚙️ 양산 공법</div>
+    <div class="pills" id="f-mfg"></div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-g" onclick="prv()">← 이전</button>
+    <span class="cnt" id="c4">피니싱 옵션을 선택해주세요</span>
+    <button class="btn btn-p" onclick="nxt()">CMF 리포트 →</button>
+  </div>
+</div>
+
+<!-- ── STEP 5 ── -->
+<div class="panel" id="p5">
+  <div class="ey">Step 05</div>
+  <div class="hl">CMF 디자인 리포트</div>
+  <div class="sub">Milan Design Week 2026 트렌드 기반 CMF 제안을 한눈에 확인하세요.</div>
+  <div class="sum-card" id="sumcard"></div>
+  <div class="nav">
+    <button class="btn btn-g" onclick="prv()">← 이전</button>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-g" onclick="resetAll()">🔄 처음부터</button>
+      <button class="btn btn-ex" onclick="window.print()">🖨️ PDF 저장 / 인쇄</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA — Milan Design Week 2026 기반
+// ══════════════════════════════════════════════
+
+const PRODUCTS = [
+  {id:'mobile',  icon:'📱', name:'스마트폰 / 태블릿', sub:'Mobile Devices'},
+  {id:'wear',    icon:'⌚', name:'웨어러블 / XR', sub:'Wearables & XR'},
+  {id:'home',    icon:'🏠', name:'생활가전', sub:'Home Appliances'},
+  {id:'auto',    icon:'🚗', name:'모빌리티 인테리어', sub:'Automotive & EV'},
+  {id:'furn',    icon:'🪑', name:'가구 & 라이프스타일', sub:'Furniture & Living'},
+  {id:'game',    icon:'🎮', name:'엔터테인먼트 기기', sub:'Gaming & AV'},
+  {id:'med',     icon:'🏥', name:'의료 디바이스', sub:'Medical Devices'},
+  {id:'sport',   icon:'🎽', name:'스포츠 & 아웃도어', sub:'Sports & Outdoor'},
+];
+
+const TRENDS = [
+  {
+    id:'raw',
+    badge:'MATERIALITY', bCol:'#D4C4A8', bBg:'rgba(212,196,168,0.12)',
+    nameKo:'원초적 물성 — Raw Essentiality',
+    nameEn:'A Matter of Salone Core Theme',
+    desc:'석재, 점토, 미처리 목재가 그 자체로 디자인의 언어. "완벽하게 불완전한" 표면이 산업제품에 스며듭니다.',
+    kws:['테라코타','미처리 석재','손조각 텍스처','Travertine + 원목'],
+    grad:'linear-gradient(135deg,#2A1E10,#4A3218,#7A5A30)',
+    refs:'Salone del Mobile "A Matter of Salone" · 4개 소재 기호: Stone, Petals, Wood, Sponge',
+    story:'석재는 원점을 상징한다. 나무는 살아있는 매질이다. 공식 테마 "A Matter of Salone"은 최종 형태보다 그 이전의 원재료에서 출발하라 선언합니다. 터프하고 투박한 표면, 손끝에 남는 감각 — 산업제품이 자연의 기억을 품는 순간입니다.',
+    colors:[
+      {name:'Travertine White', code:'13-0002 TCX',hex:'#EDE8DC'},
+      {name:'Warm Stone',       code:'15-1317 TCX',hex:'#C8B898'},
+      {name:'Raw Clay',         code:'17-1044 TCX',hex:'#C07840'},
+      {name:'Terracotta',       code:'18-1048 TCX',hex:'#A85838'},
+      {name:'Sandstone',        code:'16-1430 TCX',hex:'#C49A6C'},
+      {name:'Dark Earth',       code:'19-1217 TCX',hex:'#5A3A28'},
+      {name:'Parchment',        code:'12-0712 TCX',hex:'#D8CAAA'},
+      {name:'Charred Oak',      code:'19-0303 TCX',hex:'#3A2A1A'},
+    ],
+  },
+  {
+    id:'tactile',
+    badge:'SENSORY', bCol:'#FFB547', bBg:'rgba(255,181,71,0.12)',
+    nameKo:'하이퍼택타일 — Hyper-Tactile Intelligence',
+    nameEn:'5 Interior Trends from MDW 2026 #1',
+    desc:'부클레 + 원석, 3D 니트, 거친 텍스처와 벨벳의 공존. 디지털 과부하 시대, 손끝의 촉감이 첫 언어가 됩니다.',
+    kws:['부클레+원석','3D 니트','햅틱 레이어','촉각 다중 소재'],
+    grad:'linear-gradient(135deg,#3A2010,#6A4020,#A07040)',
+    refs:'BRABBU at Salone 2026 · Hyper-Tactile Surfaces Trend · Konel "Pulse Pack" wearable',
+    story:'Dezeen이 선정한 밀란 디자인위크 2026 핵심 트렌드. 부클레와 원석, 3D 니트와 가죽이 하나의 표면 위에 공존합니다. 코넬의 "Pulse Pack"은 심박수를 진동으로 전달하는 웨어러블 — 촉각이 정보를 대체하는 미래입니다.',
+    colors:[
+      {name:'Oat Bouclé',       code:'12-0104 TCX',hex:'#F0EAD8'},
+      {name:'Raw Concrete',     code:'14-4102 TCX',hex:'#CCCAB8'},
+      {name:'Warm Doeskin',     code:'16-1318 TCX',hex:'#C0AA90'},
+      {name:'Heather',          code:'17-1310 TCX',hex:'#A89070'},
+      {name:'Drift Stone',      code:'17-3911 TCX',hex:'#A8A8A0'},
+      {name:'Aged Bronze',      code:'18-0430 TCX',hex:'#786850'},
+      {name:'Spice',            code:'17-1354 TCX',hex:'#D08060'},
+      {name:'Deep Mocha',       code:'19-1048 TCX',hex:'#5A4030'},
+    ],
+  },
+  {
+    id:'pvd',
+    badge:'PRECISION', bCol:'#C8C8C8', bBg:'rgba(200,200,200,0.1)',
+    nameKo:'뉴 프레셔스 — New Precious Metal',
+    nameEn:'Alessi × C.P. Company · Hermès Palladion',
+    desc:'블랙 PVD 코팅, 해머드 팔라듐, 핸드 피니시 아노다이징. 시간이 갈수록 더 아름다워지는 정밀한 표면.',
+    kws:['블랙 PVD','해머드 팔라듐','아노다이징 Al','에이징 메탈'],
+    grad:'linear-gradient(135deg,#111118,#222230,#383850)',
+    refs:'Alessi × C.P. Company: 블랙 PVD 아카이브 재발행 · Hermès Palladion d\'Hermès 해머드 팔라듐 금속제 꽃병',
+    story:'알레시 x C.P. 컴퍼니가 1979년 아카이브 커피메이커를 샌드블라스트 + 블랙 PVD 코팅으로 재발행. 에르메스의 Palladion d\'Hermès는 해머드 팔라듐 플레이팅에 말털 장식 — 고급 금속의 새로운 문법: 반짝이지 않아도 귀하다.',
+    colors:[
+      {name:'Jet Black',        code:'19-0303 TCX',hex:'#1A1A1A'},
+      {name:'Gunmetal',         code:'18-0306 TCX',hex:'#4A4A52'},
+      {name:'Storm Gray',       code:'18-4006 TCX',hex:'#6A6A72'},
+      {name:'Anodized Silver',  code:'14-4102 TCX',hex:'#C4C4C8'},
+      {name:'Palladium',        code:'13-4411 TCX',hex:'#D8D4CC'},
+      {name:'Dark Bronze',      code:'18-1048 TCX',hex:'#6A5038'},
+      {name:'Warm Gold',        code:'15-0960 TCX',hex:'#D4A840'},
+      {name:'Aged Patina',      code:'17-0535 TCX',hex:'#7A8A70'},
+    ],
+  },
+  {
+    id:'digital',
+    badge:'CHROMATIC', bCol:'#9B8BFF', bBg:'rgba(155,139,255,0.12)',
+    nameKo:'디지털 선셋 — Digital Sunset Chromatics',
+    nameEn:'Luxury Interior Color Shift 2026',
+    desc:'뉴트럴에서 탈출. 딥 바이올렛, 마젠타, 일렉트릭 블루가 럭셔리 인테리어의 새 악센트컬러로 부상합니다.',
+    kws:['딥 바이올렛','마젠타','일렉트릭 블루','감성 컬러'],
+    grad:'linear-gradient(135deg,#0A0828,#1E1060,#3A1898)',
+    refs:'Luxury Interior Design Trends 2026 (Design Contract) · "Digital Sunset" hues replacing neutrals · Baccarat × Bethan Laura Wood',
+    story:'2026 밀란이 선언한 뉴트럴 탈출. 딥 바이올렛과 마젠타가 공간의 악센트를 장악했고, 이 흐름은 제품 CMF로 빠르게 이동합니다. 바카라 x 베단 로라 우드의 협업은 감각적 컬러 레이어링의 새 지평 — 기술제품에도 감성의 색이 필요한 시대.',
+    colors:[
+      {name:'Deep Violet',      code:'19-3748 TCX',hex:'#3A2878'},
+      {name:'Ultra Violet',     code:'18-3748 TCX',hex:'#5A4890'},
+      {name:'Amethyst',         code:'18-3633 TCX',hex:'#7B5EA7'},
+      {name:'Very Peri',        code:'17-3938 TCX',hex:'#6667AB'},
+      {name:'Lavender Storm',   code:'16-3520 TCX',hex:'#B0A0D0'},
+      {name:'Electric Indigo',  code:'19-3536 TCX',hex:'#3A2858'},
+      {name:'Magenta Haze',     code:'18-3025 TCX',hex:'#9A5A90'},
+      {name:'Cobalt Blue',      code:'19-4340 TCX',hex:'#2A4A88'},
+    ],
+  },
+  {
+    id:'bio',
+    badge:'SUSTAIN', bCol:'#5EE8A0', bBg:'rgba(94,232,160,0.10)',
+    nameKo:'리제너러티브 제네시스 — Regenerative Genesis',
+    nameEn:'Circular & Systemic Design · Salone 2026',
+    desc:'바이오 폐기물 소재, 해양 플라스틱, 목재 공급망 투명성. 지속가능성은 옵션이 아닌 설계 시작점.',
+    kws:['바이오 폐기물','해양 플라스틱','순환소재','Bio-based 코팅'],
+    grad:'linear-gradient(135deg,#081E10,#103020,#1E5030)',
+    refs:'Salone del Mobile 2026 ISO 20121 인증 · Bio-waste & Ocean-bound plastic pioneers · Wood supply chain transparency initiative',
+    story:'살로네 델 모빌레 2026의 지속가능성은 트렌드가 아닌 기준값. 바이오 폐기물에서 태어난 소재, 해양 플라스틱이 만든 새 미학, 불완전한 재생 표면의 진정성 — 소재에 새긴 지구와의 계약입니다.',
+    colors:[
+      {name:'Pale Shoot',       code:'13-0317 TCX',hex:'#D8E8B0'},
+      {name:'Sprout',           code:'15-0343 TCX',hex:'#90B858'},
+      {name:'Foliage',          code:'17-0535 TCX',hex:'#6A8848'},
+      {name:'Ocean Kelp',       code:'18-0430 TCX',hex:'#4A6838'},
+      {name:'Willow Gray',      code:'16-0632 TCX',hex:'#9A9A70'},
+      {name:'Sea Mist',         code:'14-4318 TCX',hex:'#A0C0C8'},
+      {name:'Driftwood Tan',    code:'16-1326 TCX',hex:'#C0A070'},
+      {name:'Earth Moss',       code:'18-0315 TCX',hex:'#707858'},
+    ],
+  },
+  {
+    id:'emo',
+    badge:'HUMAN-TECH', bCol:'#FF9AAA', bBg:'rgba(255,154,170,0.10)',
+    nameKo:'에모셔널 테크 — Human Side of Tech',
+    nameEn:'Samsung "Design is an Act of Love" · Google × Masters · QoT',
+    desc:'기술제품이 감정적 동반자로. 데이터 효율에서 감각·기억·공명으로. 따뜻한 피부톤 팔레트가 하드웨어에 스며듭니다.',
+    kws:['감성 HW 디자인','피부톤 팔레트','QoT','인간 중심 테크'],
+    grad:'linear-gradient(135deg,#2A1018,#481828,#7A3040)',
+    refs:'Samsung "Design is an Act of Love" — Superstudio Più · Google × 10 master\'s students mobile design · 5VIE "QoT – Qualia of Things" · Konel "Pulse Pack"',
+    story:'삼성은 밀란에서 선언했다: "디자인은 사랑의 행위". 구글은 산업디자인 석사생들과 함께 내일의 모바일 제품을 상상했고, 5VIE의 QoT(Qualia of Things)는 효율이 아닌 감각·기억·공명의 언어를 제안합니다. 차갑지 않은 기술, 피부처럼 따뜻한 표면.',
+    colors:[
+      {name:'Cream Blush',      code:'12-0712 TCX',hex:'#EEE0CC'},
+      {name:'Rose Quartz',      code:'13-2010 TCX',hex:'#F5CFC8'},
+      {name:'Peach Whip',       code:'14-1520 TCX',hex:'#F0C0A0'},
+      {name:'Warm Blush',       code:'16-1520 TCX',hex:'#D89880'},
+      {name:'Soft Ivory',       code:'11-0601 TCX',hex:'#F8F2E8'},
+      {name:'Dusty Rose',       code:'15-1614 TCX',hex:'#DDB0A0'},
+      {name:'Warm Caramel',     code:'17-1430 TCX',hex:'#C07850'},
+      {name:'Ice Blue Calm',    code:'14-4318 TCX',hex:'#C0D8E8'},
+    ],
+  },
+];
+
+const FINISHES = [
+  {id:'matte',    label:'Matte Soft-touch',     dot:'#888888'},
+  {id:'satin',    label:'Satin / 새틴',          dot:'#AAAAAA'},
+  {id:'gloss',    label:'High Gloss',            dot:'#CCCCCC'},
+  {id:'mirror',   label:'Mirror Polish',         dot:'#EEEEEE'},
+  {id:'brushed',  label:'Brushed Metal',         dot:'#B0A090'},
+  {id:'anodize',  label:'Anodizing Al',          dot:'#7090B0'},
+  {id:'sandblast',label:'Sandblasted',           dot:'#D0C8B8'},
+  {id:'hammer',   label:'Hammered / 해머드',      dot:'#A09088'},
+];
+const TEXTURES = [
+  {id:'smooth',   label:'Smooth',                dot:'#666666'},
+  {id:'grain',    label:'Leather Grain',         dot:'#8B7355'},
+  {id:'stone',    label:'Stone Texture',         dot:'#9A9A8A'},
+  {id:'clay',     label:'Hand-moulded Clay',     dot:'#A07850'},
+  {id:'weave',    label:'3D Woven / 니트',        dot:'#9A8A7A'},
+  {id:'boucle',   label:'Bouclé Texture',        dot:'#C8C0A8'},
+  {id:'pvd',      label:'PVD Coating',           dot:'#B09040'},
+  {id:'afp',      label:'Anti-fingerprint',      dot:'#5888A8'},
+  {id:'shift',    label:'Color Shift',           dot:'#9B59B6'},
+  {id:'haptic',   label:'Haptic Texture',        dot:'#6A8A7A'},
+];
+const MFG = [
+  {id:'inject',   label:'Injection Molding',     dot:'#5A7AB8'},
+  {id:'imd',      label:'IMD / IML 데코',         dot:'#8A5AB8'},
+  {id:'diecast',  label:'Die Casting Al',        dot:'#9A9A9A'},
+  {id:'extrude',  label:'Al Extrusion + PVD',   dot:'#AAAAAA'},
+  {id:'sheet',    label:'Sheet Metal',           dot:'#7A9A7A'},
+  {id:'cnc',      label:'CNC + Hand Finish',     dot:'#BA7A5A'},
+  {id:'cfrp',     label:'CFRP / Composite',      dot:'#3A3A3A'},
+  {id:'bio-p',    label:'Bio-based Plastic',     dot:'#5A8A5A'},
+  {id:'ocean-p',  label:'Ocean-bound Plastic',   dot:'#4A7888'},
+  {id:'3dp',      label:'3D Print + 후처리',      dot:'#7A6AB8'},
+  {id:'ceramic',  label:'Ceramic / Terracotta',  dot:'#C08860'},
+  {id:'glass',    label:'Formed Glass',          dot:'#90B8C8'},
+];
+
+// ══════════════════════════════════════════════
+// STATE + DOM CACHE
+// ══════════════════════════════════════════════
+
+const S = {
+  step:1, pId:'', pLabel:'',
+  trends:[], colors:[],
+  fins:[], texs:[], mfgs:[],
+};
+
+// Pre-cache static DOM references at boot
+const DOM = {};
+function cacheDOM() {
+  DOM.panels    = [1,2,3,4,5].map(i => document.getElementById(`p${i}`));
+  DOM.tabs      = [1,2,3,4,5].map(i => document.getElementById(`tb${i}`));
+  DOM.counters  = ['c1','c2','c3','c4'].map(id => document.getElementById(id));
+  DOM.mbCells   = null; // cached on first use (Step 3 renders later)
+  DOM.mbsw      = document.getElementById('mbsw');
+  DOM.storyBox  = document.getElementById('story-box');
+  DOM.storyTx   = document.getElementById('story-tx');
+  DOM.sumcard   = document.getElementById('sumcard');
+  DOM.cin       = document.getElementById('cin');
+}
+
+function getMBCells() {
+  if (!DOM.mbCells) DOM.mbCells = document.querySelectorAll('#mbgrid .mb-cell');
+  return DOM.mbCells;
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+
+function init() {
+  // products
+  document.getElementById('pgrid').innerHTML = PRODUCTS.map(p =>
+    `<div class="sc-card pc" id="pc-${p.id}" onclick="pickP('${p.id}','${p.name}')">
+      <div class="pi">${p.icon}</div>
+      <div class="pn">${p.name}</div>
+      <div class="ps">${p.sub}</div>
+    </div>`).join('');
+
+  // trends
+  document.getElementById('tgrid').innerHTML = TRENDS.map(t =>
+    `<div class="sc-card tc" id="tc-${t.id}" onclick="pickT('${t.id}')">
+      <div class="tc-img" style="background:${t.grad}">
+        <div class="tc-ref">${t.nameEn}</div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-badge" style="color:${t.bCol};background:${t.bBg}">${t.badge}</div>
+        <div class="tc-name">${t.nameKo.split('—')[0].trim()}</div>
+        <div class="tc-en">${t.nameKo.split('—')[1]?.trim() || t.nameEn}</div>
+        <div class="tc-desc">${t.desc}</div>
+        <div class="tc-kws">${t.kws.map(k=>`<span class="kw">${k}</span>`).join('')}</div>
+        <div class="tc-refs">📌 <strong>출처:</strong> ${t.refs}</div>
+      </div>
+    </div>`).join('');
+
+  // pills
+  renderPills('f-fin', FINISHES, 'fn');
+  renderPills('f-tex', TEXTURES, 'tx');
+  renderPills('f-mfg', MFG, 'mg');
+}
+
+function renderPills(id, data, pfx) {
+  document.getElementById(id).innerHTML = data.map(d =>
+    `<div class="pill" id="${pfx}-${d.id}" onclick="togglePill('${pfx}','${d.id}','${d.label}')">
+      <div class="pdot" style="background:${d.dot}"></div>${d.label}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// STEP 1
+// ══════════════════════════════════════════════
+
+let _lastPCard = null; // track selected product card directly
+
+function pickP(id, name) {
+  if(_lastPCard) _lastPCard.classList.remove('sel');
+  _lastPCard = document.getElementById(`pc-${id}`);
+  _lastPCard.classList.add('sel');
+  S.pId=id; S.pLabel=name;
+  DOM.cin.value='';
+  DOM.counters[0].innerHTML=`선택됨: <strong>${name}</strong>`;
+}
+
+function applyCustom() {
+  const v=DOM.cin.value.trim();
+  if(!v) return;
+  if(_lastPCard){ _lastPCard.classList.remove('sel'); _lastPCard=null; }
+  S.pId='custom'; S.pLabel=v;
+  DOM.counters[0].innerHTML=`입력됨: <strong>${v}</strong>`;
+}
+
+// ══════════════════════════════════════════════
+// STEP 2
+// ══════════════════════════════════════════════
+
+function pickT(id) {
+  const i=S.trends.indexOf(id);
+  if(i>-1){ S.trends.splice(i,1); document.getElementById(`tc-${id}`).classList.remove('sel'); }
+  else {
+    if(S.trends.length>=2){alert('최대 2개 선택 가능합니다.');return;}
+    S.trends.push(id); document.getElementById(`tc-${id}`).classList.add('sel');
+  }
+  const n=S.trends.length;
+  DOM.counters[1].innerHTML=n>0?`선택됨: <strong>${n}/2</strong>개`:'트렌드를 선택해주세요';
+}
+
+// ══════════════════════════════════════════════
+// STEP 3
+// ══════════════════════════════════════════════
+
+function buildColors() {
+  const seen=new Set(); let all=[];
+  S.trends.forEach(tid=>{
+    const t=TRENDS.find(x=>x.id===tid);
+    if(!t)return;
+    t.colors.forEach(c=>{ if(!seen.has(c.hex)){seen.add(c.hex);all.push({...c,tid});}});
+  });
+  document.getElementById('cgrid').innerHTML = all.map(c=>{
+    const safe=c.hex.replace('#','');
+    const isSel=S.colors.find(x=>x.hex===c.hex);
+    return `<div class="chip${isSel?' sel':''}" id="ch-${safe}" onclick="pickC('${c.hex}','${c.name}','${c.code}','${c.tid}')">
+      <div class="chip-sw" style="background:${c.hex}"></div>
+      <div class="chip-lb">
+        <span class="chip-nm">${c.name}</span>
+        <span class="chip-cd">P. ${c.code}</span>
+      </div>
+    </div>`;
+  }).join('');
+  refreshMB();
+}
+
+function pickC(hex, name, code, tid) {
+  const safe=hex.replace('#','');
+  const i=S.colors.findIndex(c=>c.hex===hex);
+  if(i>-1){ S.colors.splice(i,1); document.getElementById(`ch-${safe}`).classList.remove('sel'); }
+  else {
+    if(S.colors.length>=5){alert('최대 5색 선택 가능합니다.');return;}
+    S.colors.push({hex,name,code,tid});
+    document.getElementById(`ch-${safe}`).classList.add('sel');
+  }
+  const n=S.colors.length;
+  DOM.counters[2].innerHTML=n>0?`선택됨: <strong>${n}/5</strong>색`:'컬러를 선택해주세요';
+  refreshMB();
+  const t=TRENDS.find(x=>x.id===tid);
+  if(t&&n>0){ DOM.storyTx.textContent=t.story; DOM.storyBox.style.display='block'; }
+  else if(n===0){ DOM.storyBox.style.display='none'; }
+}
+
+function refreshMB() {
+  const fb=[{hex:'#1E1E30'},{hex:'#16162A'},{hex:'#282840'},{hex:'#111122'},{hex:'#323248'}];
+  const cols=S.colors.length>0?S.colors:fb;
+  // Direct style update — no DOM rebuild
+  const cells = getMBCells();
+  cells.forEach((cell,i)=>{ cell.style.background=cols[i%cols.length].hex; });
+  // Swatches (small, only runs on color pick)
+  DOM.mbsw.innerHTML=S.colors.map(c=>
+    `<div class="mb-sw-item"><div class="mb-sw-dot" style="background:${c.hex}"></div><div class="mb-sw-name">${c.name}</div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// STEP 4
+// ══════════════════════════════════════════════
+
+function togglePill(pfx, id, label) {
+  const el=document.getElementById(`${pfx}-${id}`);
+  const arr=pfx==='fn'?S.fins:pfx==='tx'?S.texs:S.mfgs;
+  const i=arr.findIndex(x=>x.id===id);
+  if(i>-1){arr.splice(i,1);el.classList.remove('sel');}
+  else{arr.push({id,label});el.classList.add('sel');}
+  const tot=S.fins.length+S.texs.length+S.mfgs.length;
+  DOM.counters[3].innerHTML=tot>0?`선택됨: <strong>${tot}</strong>개 옵션`:'피니싱 옵션을 선택해주세요';
+}
+
+// ══════════════════════════════════════════════
+// STEP 5 — SUMMARY
+// ══════════════════════════════════════════════
+
+function buildSum() {
+  const selT=TRENDS.filter(t=>S.trends.includes(t.id));
+  const tStr=selT.map(t=>t.nameKo.split('—')[0].trim()).join(' + ')||'—';
+  const gradBg=selT[0]?selT[0].grad:'linear-gradient(135deg,#181830,#281840)';
+
+  const swatches=S.colors.map(c=>`<div class="sum-sw" style="background:${c.hex}" title="${c.name}"></div>`).join('');
+  const colorItems=S.colors.map(c=>`
+    <div class="sum-ci">
+      <div class="sum-cd" style="background:${c.hex}"></div>
+      <span class="sum-cn">${c.name}</span>
+      <span class="sum-cc">PANTONE ${c.code}</span>
+    </div>`).join('')||'<span style="color:var(--muted);font-size:12px">—</span>';
+
+  const mbCols=S.colors.length>0?S.colors:[{hex:'#2A2A40'}];
+  const mbStrip=mbCols.slice(0,5).map((c,i)=>
+    `<div style="background:${c.hex};flex:${i===0?2:1};border-radius:5px"></div>`).join('');
+
+  const trendBlocks=selT.map(t=>`
+    <div style="margin-bottom:12px;padding:12px;background:var(--s2);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-size:9px;font-weight:800;color:${t.bCol};letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">${t.badge}</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">${t.nameKo.split('—')[0].trim()}</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.6">${t.desc}</div>
+      <div style="font-size:9px;color:rgba(155,139,255,.6);margin-top:6px">📌 ${t.refs}</div>
+    </div>`).join('')||'<span style="color:var(--muted);font-size:12px">—</span>';
+
+  const finTags=[...S.fins,...S.texs].map(x=>`<span class="sum-tag">${x.label}</span>`).join('')||'<span style="color:var(--muted);font-size:11px">—</span>';
+  const mfgTags=S.mfgs.map(x=>`<span class="sum-tag">${x.label}</span>`).join('')||'<span style="color:var(--muted);font-size:11px">—</span>';
+
+  document.getElementById('sumcard').innerHTML=`
+    <div class="sum-hd" style="background:${gradBg}">
+      <div class="sum-ey">CMF Design Specification · Milan Design Week 2026 기반 · ${new Date().toLocaleDateString('ko-KR')}</div>
+      <div class="sum-prod">${S.pLabel||'—'}</div>
+      <div class="sum-trend">${tStr}</div>
+      <div class="sum-row">${swatches}</div>
+    </div>
+    <div class="sum-body">
+      <div>
+        <span class="sum-sec-lbl">🎯 CMF 트렌드 테마</span>
+        ${trendBlocks}
+        <div class="dv"></div>
+        <span class="sum-sec-lbl">⚙️ 양산 공법</span>
+        <div>${mfgTags}</div>
+      </div>
+      <div>
+        <span class="sum-sec-lbl">🎨 컬러 팔레트 (Pantone TCX)</span>
+        ${colorItems}
+        <div class="sum-mb">${mbStrip}</div>
+        <div class="dv"></div>
+        <span class="sum-sec-lbl">✦ 피니싱 & 텍스처</span>
+        <div style="margin-bottom:16px">${finTags}</div>
+        <div style="background:var(--s2);border-radius:8px;padding:12px;border:1px solid var(--border)">
+          <div style="font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:5px">COLOR STORY</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.7">${selT[0]?selT[0].story:'트렌드를 선택하면 컬러 스토리가 표시됩니다.'}</div>
+        </div>
+      </div>
+    </div>
+    <div class="sum-ft">
+      <span>CMF IdeaMap · Salone del Mobile.Milano 2026 리서치 기반</span>
+      <span>Pantone TCX Color System · ${new Date().getFullYear()}</span>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+
+function go(n) {
+  if(n>1&&!S.pLabel){alert('제품을 먼저 선택해주세요.');return;}
+  if(n>2&&S.trends.length===0){alert('트렌드 테마를 선택해주세요.');return;}
+  // Hide current, show next — no querySelectorAll loop
+  DOM.panels[S.step-1].classList.remove('active');
+  DOM.panels[n-1].classList.add('active');
+  // Update step tabs using cached refs
+  DOM.tabs.forEach((el,i)=>{
+    el.classList.remove('active','done');
+    if(i+1<n) el.classList.add('done');
+    if(i+1===n) el.classList.add('active');
+  });
+  S.step=n;
+  if(n===3){ DOM.mbCells=null; buildColors(); } // reset cell cache on re-enter
+  if(n===5) buildSum();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nxt(){go(S.step+1);}
+function prv(){go(S.step-1);}
+
+function resetAll(){
+  if(!confirm('처음부터 다시 시작하시겠습니까?'))return;
+  // Deselect only the elements we know are selected — no full DOM scan
+  if(S.pId&&S.pId!=='custom') document.getElementById(`pc-${S.pId}`)?.classList.remove('sel');
+  S.trends.forEach(id=>document.getElementById(`tc-${id}`)?.classList.remove('sel'));
+  S.colors.forEach(c=>document.getElementById(`ch-${c.hex.replace('#','')}`)?.classList.remove('sel'));
+  S.fins.forEach(f=>document.getElementById(`fn-${f.id}`)?.classList.remove('sel'));
+  S.texs.forEach(t=>document.getElementById(`tx-${t.id}`)?.classList.remove('sel'));
+  S.mfgs.forEach(m=>document.getElementById(`mg-${m.id}`)?.classList.remove('sel'));
+  // Reset state
+  const prevStep=S.step;
+  S.step=1;S.pId='';S.pLabel='';S.trends=[];S.colors=[];S.fins=[];S.texs=[];S.mfgs=[];
+  DOM.mbCells=null;
+  const labels=['제품을 선택해주세요','트렌드를 선택해주세요','컬러를 선택해주세요','피니싱 옵션을 선택해주세요'];
+  DOM.counters.forEach((el,i)=>{ el.textContent=labels[i]; });
+  DOM.cin.value='';
+  DOM.storyBox.style.display='none';
+  // Manual panel switch without re-validating
+  DOM.panels[prevStep-1].classList.remove('active');
+  DOM.panels[0].classList.add('active');
+  DOM.tabs.forEach((el,i)=>{ el.classList.remove('active','done'); if(i===0)el.classList.add('active'); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Boot
+cacheDOM();
+init();
+</script>
+</body>
+</html>
